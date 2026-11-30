@@ -1,0 +1,38 @@
+# PAGE 6 (A4 landscape) - Private Endpoint DNS
+# Expands master-map privatelink.* ZONE and NETWORK PATH.
+# Row 1: the DNS chain for the NORMAL service name. Row 2: outcomes + the network step.
+# Row 3: zone names, on-premises rule, connectivity checks, PE vs service endpoint.
+...@_style
+
+grid-rows: 3
+grid-columns: 4
+horizontal-gap: 170
+vertical-gap: 180
+
+# ---------- Row 1: DNS chain ----------
+e1: "1 · APP IN THE VNET\nuses the NORMAL name\nmystorage.blob.\ncore.windows.net" {class: actor; width: 330; height: 200}
+e2: "2 · PUBLIC DNS (Azure)\nCNAME →\nmystorage.privatelink.\nblob.core.windows.net" {class: infra; width: 330; height: 200}
+e3: "3 · privatelink zone\nlinked to the VNet\nthat resolves?" {class: decision; width: 330; height: 230}
+e4: "4 · PRIVATE DNS ZONE\nprivatelink.blob.\ncore.windows.net\nA  mystorage  10.1.2.5" {class: priv; width: 330; height: 200; style.stroke-width: 4}
+
+# ---------- Row 2: outcomes ----------
+test: "TEST FROM THE VM\nnslookup mystorage.blob.\ncore.windows.net\nAliases: …privatelink…\nAddress: 10.1.2.5" {class: note; width: 330; height: 210}
+pub: "✗ PUBLIC IP RETURNED\nprivatelink name also\nresolves publicly →\ntraffic aims at the public\nendpoint (fails if disabled)" {class: err; width: 330; height: 210}
+pe: "PRIVATE ENDPOINT\nNIC 10.1.2.5 in snet-pe\n→ Private Link → service\nDNS zone group keeps\nthe A record in sync" {class: actor; width: 330; height: 210}
+okc: "5 · ✓ APP GETS 10.1.2.5\nsame URL, same TLS\ncertificate name.\nDNS is done; now the\nnetwork must deliver." {class: ok; width: 330; height: 210}
+
+# ---------- Row 3: rules ----------
+zones: "ZONE = privatelink. + …\nblob.core.windows.net  Blob\nfile.core.windows.net  Files\ndatabase.windows.net  SQL\nvaultcore.azure.net  Key Vault" {class: note; width: 330; height: 210}
+onprem: "ON-PREMISES CLIENTS\nforward the PUBLIC name\n(blob.core.windows.net) to an\ninbound endpoint / DNS VM\nin Azure (p.5)" {class: cfg; width: 330; height: 210}
+reach: "RESOLVED ≠ REACHABLE\nalso check: peering / VPN\nroutes · NSG on PE subnet\n(network policies) · firewall\n· service network settings" {class: trap; width: 330; height: 210}
+pese: "PRIVATE vs SERVICE ENDPOINT\nPE: private IP in your VNet,\nneeds this DNS chain.\nSE: service keeps its public\nIP; no DNS change at all." {class: note; width: 330; height: 210}
+
+# ---------- Connections ----------
+e1 -> e2: "query" {class: q}
+e2 -> e3: "CNAME" {class: q}
+e3 -> e4: "yes" {class: q}
+e3 -> pub: "no" {class: fail}
+e4 -> okc: "A record" {class: ans}
+okc -> pe: "6 · TCP 443" {class: net}
+pe -> e4: "zone group" {class: assoc}
+pe -> reach {class: fail}

@@ -1,0 +1,125 @@
+# PAGE 1 (A3 landscape) - Master DNS Architecture Map
+# Central spine (row 2): client -> which resolver -> Azure DNS -> answer -> connect.
+# Azure-specific branches sit above and below the spine; each box names the page that expands it.
+# Layout: fixed 5 x 4 grid so every connector joins neighbouring cells (no long crossings).
+...@_style
+
+# A3 page: larger text than the A4 pages (printed at ~0.43 pt per diagram pixel)
+classes.infra.style.font-size: 24
+classes.priv.style.font-size: 24
+classes.cfg.style.font-size: 24
+classes.ok.style.font-size: 24
+classes.actor.style.font-size: 24
+classes.decision.style.font-size: 24
+classes.trap.style.font-size: 21
+
+grid-rows: 4
+grid-columns: 5
+horizontal-gap: 150
+vertical-gap: 185
+
+# ---------- Row 1: hybrid entry + public DNS hierarchy ----------
+onprem: "ON-PREMISES DNS SERVER   p.5\nserves corp.local\nconditional forwarders to Azure" {
+  class: infra; width: 390; height: 270
+}
+privres: "AZURE DNS PRIVATE RESOLVER   p.5" {
+  class: zone-yellow; width: 450; height: 270
+  # diagonal placement keeps the four forwarding arrows from crossing a box
+  grid-rows: 2
+  grid-columns: 2
+  horizontal-gap: 16
+  vertical-gap: 14
+  sp1: {class: spacer; width: 195; height: 95}
+  outbound: "OUTBOUND +\nruleset\nAzure → on-prem" {class: cfg; width: 195; height: 95; style.font-size: 19}
+  inbound: "INBOUND\nendpoint\non-prem → Azure" {class: cfg; width: 195; height: 95; style.font-size: 19}
+  sp2: {class: spacer; width: 195; height: 95}
+}
+hier: "PUBLIC DNS HIERARCHY   p.2\nroot ( . ) → TLD (.com)\nanswers with referrals\n(iterative)" {
+  class: infra; width: 390; height: 270
+}
+azpub: "AZURE PUBLIC DNS ZONE   p.3\nauthoritative for contoso.com\nrecord sets + alias records\nhosted on 4 Azure name servers" {
+  class: infra; width: 390; height: 270
+}
+registrar: "REGISTRAR / PARENT ZONE   p.3\nNS records must point to\nthe Azure name servers\n(never automatic)" {
+  class: cfg; width: 390; height: 270
+}
+
+# ---------- Row 2: the central resolution spine ----------
+client: "1 · CLIENT   p.2\nbrowser + OS cache\nhosts file\nthen asks its DNS server" {
+  class: actor; width: 390; height: 270
+}
+setting: "2 · WHICH RESOLVER?\nVNet / NIC DNS\nsetting   p.5" {
+  class: decision; width: 360; height: 270
+}
+resolver: "3 · AZURE DNS   168.63.129.16\nAzure-provided recursive resolver\nchecks in this order:\n1 linked private zones\n2 forwarding ruleset\n3 internet recursion" {
+  class: infra; width: 390; height: 270
+  style: {stroke-width: 4; bold: true}
+}
+answer: "4 · ANSWER + TTL CACHE   p.2\nA / AAAA / CNAME chain\nor NXDOMAIN\ncached for TTL seconds" {
+  class: ok; width: 390; height: 270
+}
+connect: "5 · CONNECT TO THE IP\nTCP / UDP to the target\nDNS is finished here" {
+  class: ok; width: 390; height: 270
+}
+
+# ---------- Row 3: Azure private branches + network layer ----------
+vpn: "VPN GATEWAY / EXPRESSROUTE\nIP connectivity on-prem ↔ Azure\ncarries DNS packets\nbut is NOT a resolver" {
+  class: actor; width: 390; height: 270
+}
+custom: "CUSTOM DNS SERVER   p.5\nVM / appliance in a VNet\nforwards Azure names\nto 168.63.129.16" {
+  class: cfg; width: 390; height: 270
+}
+pdz: "PRIVATE DNS ZONE   p.4\ncorp.internal\nanswers ONLY VNets\nwith a virtual network link" {
+  class: priv; width: 390; height: 270
+}
+plz: "privatelink.* ZONE   p.6\nA record = private endpoint IP\nkept current by the\nprivate DNS zone group" {
+  class: priv; width: 390; height: 270
+}
+netpath: "NETWORK PATH   p.6 · p.7\nroutes · peering · VPN / ER\nNSG · firewall\nservice access rules" {
+  class: actor; width: 390; height: 270
+}
+
+# ---------- Row 4: the five confusions (memory anchors) ----------
+r1: "DELEGATION ≠ FORWARDING\nDelegation: parent zone NS\nnames who owns the zone.\nForwarding: a resolver\nhands the query on." {
+  class: trap; width: 390; height: 200
+}
+r2: "INBOUND ≠ OUTBOUND\nInbound: on-prem → Azure (target IP)\nOutbound + ruleset: Azure → elsewhere" {
+  class: trap; width: 390; height: 200
+}
+r3: "PEERING ≠ ZONE LINK\nPeering moves packets only.\nA zone answers only linked VNets." {
+  class: trap; width: 390; height: 200
+}
+r4: "REGISTRATION ≠ RESOLUTION\nAuto-registration writes VM records.\nA resolution link only reads." {
+  class: trap; width: 390; height: 200
+}
+r5: "RESOLVED ≠ REACHABLE\nThe right IP still needs routes,\nNSG, firewall and service access." {
+  class: trap; width: 390; height: 200
+}
+
+# ---------- Connections (each joins neighbouring cells; none cross) ----------
+# Spine
+client -> setting: "query" {class: q}
+setting -> resolver: "Azure-\nprovided" {class: q}
+setting -> custom: "custom DNS IPs" {class: q}
+custom -> resolver: "forward" {class: fwd}
+resolver -> answer: "answer" {class: ans}
+answer -> connect: "IP" {class: ans}
+
+# Order 1: linked private zones (query and answer)
+resolver <-> pdz: "1 linked zone" {class: q}
+resolver <-> plz: "1 privatelink" {class: q}
+
+# Order 2: forwarding ruleset (Azure -> on-prem); inbound (on-prem -> Azure)
+resolver -> privres.outbound: "2 rule match" {class: fwd}
+privres.outbound -> onprem: "corp.local" {class: fwd}
+onprem -> privres.inbound: "cond. fwd" {class: fwd}
+privres.inbound -> resolver {class: fwd}
+
+# Order 3: public recursion and delegation
+resolver -> hier: "3 internet" {class: ref}
+hier -> azpub: "referral" {class: ref}
+registrar -> azpub: "NS" {class: ref}
+azpub -> resolver: "authoritative" {class: ans}
+
+# DNS result versus network
+connect -> netpath: "packets" {class: net}

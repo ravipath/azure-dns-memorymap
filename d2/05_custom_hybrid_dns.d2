@@ -1,0 +1,64 @@
+# PAGE 5 (A4 landscape) - Custom DNS and Hybrid DNS
+# Expands master-map 2 · WHICH RESOLVER?, CUSTOM DNS SERVER, AZURE DNS PRIVATE RESOLVER, ON-PREMISES DNS.
+# Four lanes. Lane 1 flows left → right (into Azure). Lane 2 flows right → left (out of Azure).
+# The on-premises column is always on the left, Azure on the right, the network in between.
+...@_style
+
+grid-rows: 4
+vertical-gap: 28
+
+lane1: "LANE 1 · ON-PREMISES → AZURE  (inbound endpoint)" {
+  class: zone-yellow
+  grid-columns: 5
+  horizontal-gap: 100
+  a1: "ON-PREM DNS SERVER\nconditional forwarder:\ncorp.internal and\nblob.core.windows.net\n→ 10.0.0.4" {class: infra; width: 260; height: 150}
+  a2: "VPN / EXPRESSROUTE\nprivate IP path only\ncarries UDP/TCP 53\nnot a resolver" {class: actor; width: 260; height: 150}
+  a3: "INBOUND ENDPOINT\n10.0.0.4 in hub VNet\ntarget for on-prem\nforwarders" {class: cfg; width: 260; height: 150}
+  a4: "AZURE DNS\nin the hub VNet context\nlinked private zones,\nthen public recursion" {class: infra; width: 260; height: 150}
+  a5: "✓ ON-PREM CLIENT\nreceives the\nprivate IP\ne.g. 10.1.2.5" {class: ok; width: 260; height: 150}
+  a1 -> a2: "query" {class: fwd}
+  a2 -> a3 {class: fwd}
+  a3 -> a4 {class: fwd}
+  a4 -> a5: "answer" {class: ans}
+}
+
+lane2: "LANE 2 · AZURE → ON-PREMISES  (outbound endpoint + forwarding ruleset)" {
+  class: zone-yellow
+  grid-columns: 5
+  horizontal-gap: 100
+  b1: "ON-PREM DNS SERVER\n192.168.1.10\nauthoritative for\ncorp.local" {class: infra; width: 260; height: 150}
+  b2: "VPN / EXPRESSROUTE\nprivate IP path only" {class: actor; width: 260; height: 150}
+  b3: "OUTBOUND ENDPOINT\nqueries leave\nAzure from here" {class: cfg; width: 260; height: 150}
+  b4: "RULESET (linked\nto the VNet)\ncorp.local. →\n192.168.1.10" {class: cfg; width: 260; height: 150}
+  b5: "AZURE VM asks\napp.corp.local\nVNet DNS:\nAzure-provided" {class: actor; width: 260; height: 150}
+  b5 -> b4: "rule?" {class: fwd}
+  b4 -> b3: "match" {class: fwd}
+  b3 -> b2 {class: fwd}
+  b2 -> b1: "query" {class: fwd}
+}
+
+lane3: "LANE 3 · CUSTOM DNS SERVER  (VNet setting = your own DNS IPs)" {
+  class: zone-yellow
+  grid-columns: 5
+  horizontal-gap: 100
+  c1: "VNET / NIC DNS SETTING\ndefault: Azure-provided\nor custom IP list\nNIC overrides VNet" {class: cfg; width: 260; height: 150}
+  c2: "AZURE VM\nDNS = 10.0.1.4\nrenew DHCP lease\nafter a change" {class: actor; width: 260; height: 150}
+  c3: "CUSTOM DNS VM\n10.0.1.4\ncorp.local → on-prem\nelse → 168.63.129.16" {class: cfg; width: 260; height: 150}
+  c4: "168.63.129.16\nAzure-provided DNS\nlinked private zones\n+ internet names" {class: infra; width: 260; height: 150}
+  c5: "✓ VM resolves Azure,\nprivate and on-prem\nnames through one\nserver it controls" {class: ok; width: 260; height: 150}
+  c1 -> c2: "DHCP" {class: assoc}
+  c2 -> c3: "query" {class: q}
+  c3 -> c4: "forward" {class: fwd}
+  c4 -> c5: "answer" {class: ans}
+}
+
+lane4: "REMEMBER" {
+  class: zone-grey
+  grid-columns: 5
+  horizontal-gap: 100
+  d1: "168.63.129.16\nAzure platform virtual IP,\nsame in every region.\nOnly reachable from\ninside Azure VNets." {class: note; width: 260; height: 160; style.font-size: 20}
+  d2: "DIRECTION DECIDES\nInbound = target IP for\non-prem forwarders\nOutbound + ruleset =\nAzure → on-prem / others" {class: note; width: 260; height: 160; style.font-size: 20}
+  d3: "NETWORK ≠ DNS\nVPN / ER carry packets.\nWithout forwarders,\non-prem still cannot\nresolve private names." {class: trap; width: 260; height: 160; style.font-size: 20}
+  d4: "FORWARD PUBLIC NAMES\nOn-prem forwarder for\nblob.core.windows.net,\nnot privatelink.blob…\n(p.6)" {class: trap; width: 260; height: 160; style.font-size: 20}
+  d5: "★ RESOLVER DETAILS\nsame region as its VNet\nendpoint subnets: /28+,\ndelegated, dedicated\nlongest suffix rule wins" {class: note; width: 260; height: 160; style.font-size: 20}
+}

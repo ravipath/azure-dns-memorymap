@@ -1,0 +1,39 @@
+# PAGE 2 (A4 landscape) - DNS Resolution Lifecycle
+# Expands master-map 1 · CLIENT, 3 · resolver, 4 · ANSWER + TTL CACHE and the public hierarchy.
+# Read: top row = client side, middle row = resolver, right column = iterative referrals.
+...@_style
+
+grid-rows: 3
+grid-columns: 4
+horizontal-gap: 180
+vertical-gap: 170
+
+# Row 1
+s1: "1 · USER ENTERS NAME\nwww.contoso.com\nin browser / app" {class: actor; width: 300; height: 165}
+s2: "2 · LOCAL CHECKS\nbrowser + OS cache\nhosts file\nfound?" {class: decision; width: 320; height: 220}
+sp1: {class: spacer; width: 300; height: 165}
+root: "5 · ROOT SERVERS  ( . )\nknow the TLD servers\nreturn a referral" {class: infra; width: 300; height: 165}
+
+# Row 2
+s10: "10 · CONNECT TO IP\nTCP 443 / app protocol\nnetwork, not DNS" {class: ok; width: 300; height: 165}
+s9: "9 · CLIENT GETS ANSWER\ncached locally (OS)\nfor the TTL" {class: ok; width: 300; height: 165}
+s4: "4 · RESOLVER CACHE\nvalid (TTL not\nexpired) entry?" {class: decision; width: 320; height: 220}
+tld: "6 · TLD SERVERS  (.com)\nhold NS records for\ncontoso.com: referral" {class: infra; width: 300; height: 165}
+
+# Row 3
+n1: "RECURSIVE vs ITERATIVE\nRecursive: stub → resolver\n'give me the final answer'\nIterative: resolver → root,\nTLD, authoritative: each\nreturns a referral or answer" {class: note; width: 300; height: 230}
+n2: "RECORDS & TRANSPORT\nA IPv4 · AAAA IPv6\nCNAME alias · MX mail\nTXT text · NS delegation\nSOA zone authority · PTR reverse\nUDP 53; TCP 53 for large\nanswers + zone transfers" {class: note; width: 300; height: 230}
+s8: "8 · RESOLVER CACHES\nanswer for record TTL\nNXDOMAIN cached too\n(negative TTL from SOA)" {class: ok; width: 300; height: 230}
+auth: "7 · AUTHORITATIVE NS\nowns contoso.com zone\n(e.g. Azure Public DNS)\nreturns record or\nNXDOMAIN" {class: infra; width: 300; height: 230}
+
+# Flow
+s1 -> s2 {class: q}
+s2 -> s10: "yes: hit" {class: ans}
+s2 -> s4: "3 · no: recursive\nquery UDP/TCP 53" {class: q}
+s4 -> s9: "hit" {class: ans}
+s4 <-> root: "miss: query ⇄ referral" {class: ref}
+s4 <-> tld: "query ⇄ referral" {class: ref}
+s4 -> auth: "query" {class: q}
+auth -> s8: "answer" {class: ans}
+s8 -> s9: "reply" {class: ans}
+s9 -> s10 {class: ans}

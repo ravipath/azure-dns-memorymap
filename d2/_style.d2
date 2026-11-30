@@ -1,0 +1,101 @@
+# Shared visual conventions for all seven DNS memory maps.
+# Imported by every page with:  ...@_style
+#
+# Colour code (same on every page)
+#   blue   = DNS infrastructure / public DNS
+#   purple = Private DNS / private resolution
+#   yellow = decisions, configuration, hybrid forwarding
+#   green  = successful resolution / expected outcome
+#   red    = errors, traps, troubleshooting
+#   grey   = actors and network-layer components (not DNS)
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+    pad: 24
+    theme-id: 0
+  }
+}
+
+classes: {
+  infra: {
+    style: {fill: "#DCEBFA"; stroke: "#2F6DA3"; stroke-width: 2; border-radius: 8; font-size: 22; bold: false; font-color: "#12324F"}
+  }
+  priv: {
+    style: {fill: "#ECE4F8"; stroke: "#6E4BA0"; stroke-width: 2; border-radius: 8; font-size: 22; bold: false; font-color: "#2E1A4F"}
+  }
+  cfg: {
+    style: {fill: "#FFF1C9"; stroke: "#B07F12"; stroke-width: 2; border-radius: 8; font-size: 22; bold: false; font-color: "#4A3505"}
+  }
+  ok: {
+    style: {fill: "#DDF2E5"; stroke: "#2F7D4F"; stroke-width: 2; border-radius: 8; font-size: 22; bold: false; font-color: "#123D24"}
+  }
+  err: {
+    style: {fill: "#FBE1E1"; stroke: "#B23B3B"; stroke-width: 2; border-radius: 8; font-size: 22; bold: false; font-color: "#4F1212"}
+  }
+  actor: {
+    style: {fill: "#F3F4F6"; stroke: "#4B5563"; stroke-width: 2; border-radius: 8; font-size: 22; bold: false; font-color: "#1F2937"}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#FFF1C9"; stroke: "#B07F12"; stroke-width: 2; font-size: 21; bold: false; font-color: "#4A3505"}
+  }
+  note: {
+    style: {fill: "#FFFFFF"; stroke: "#6B7280"; stroke-width: 1; stroke-dash: 3; border-radius: 6; font-size: 20; bold: false; font-color: "#1F2937"}
+  }
+  trap: {
+    style: {fill: "#FFF5F5"; stroke: "#B23B3B"; stroke-width: 2; border-radius: 6; font-size: 20; bold: false; font-color: "#4F1212"}
+  }
+
+  # Containers / zones
+  zone-blue: {
+    style: {fill: "#F4F8FD"; stroke: "#2F6DA3"; stroke-width: 2; stroke-dash: 4; font-size: 22; font-color: "#12324F"; bold: true}
+  }
+  zone-purple: {
+    style: {fill: "#F8F5FC"; stroke: "#6E4BA0"; stroke-width: 2; stroke-dash: 4; font-size: 22; font-color: "#2E1A4F"; bold: true}
+  }
+  zone-yellow: {
+    style: {fill: "#FFFBEF"; stroke: "#B07F12"; stroke-width: 2; stroke-dash: 4; font-size: 22; font-color: "#4A3505"; bold: true}
+  }
+  zone-grey: {
+    style: {fill: "#FAFAFA"; stroke: "#4B5563"; stroke-width: 2; stroke-dash: 4; font-size: 22; font-color: "#1F2937"; bold: true}
+  }
+  zone-red: {
+    style: {fill: "#FFF8F8"; stroke: "#B23B3B"; stroke-width: 2; stroke-dash: 4; font-size: 22; font-color: "#4F1212"; bold: true}
+  }
+
+  # Connection styles
+  q: {
+    # DNS query (client -> resolver -> next hop)
+    style: {stroke: "#1F2937"; stroke-width: 2; font-size: 19; font-color: "#1F2937"}
+  }
+  ref: {
+    # Iterative referral / delegation pointer
+    style: {stroke: "#2F6DA3"; stroke-width: 2; stroke-dash: 5; font-size: 19; font-color: "#12324F"}
+  }
+  ans: {
+    # DNS answer returned
+    style: {stroke: "#2F7D4F"; stroke-width: 3; font-size: 19; font-color: "#123D24"}
+  }
+  fwd: {
+    # Conditional forwarding
+    style: {stroke: "#B07F12"; stroke-width: 3; font-size: 19; font-color: "#4A3505"}
+  }
+  assoc: {
+    # Configuration relationship (zone link, setting, association)
+    style: {stroke: "#6E4BA0"; stroke-width: 2; stroke-dash: 2; font-size: 19; font-color: "#2E1A4F"}
+  }
+  net: {
+    # Network traffic (NOT DNS): TCP/HTTPS/SQL etc.
+    style: {stroke: "#4B5563"; stroke-width: 4; font-size: 19; font-color: "#1F2937"}
+  }
+  fail: {
+    style: {stroke: "#B23B3B"; stroke-width: 2; stroke-dash: 4; font-size: 19; font-color: "#4F1212"}
+  }
+}
+
+# Invisible grid placeholder (keeps grid cells aligned)
+classes.spacer: {
+  label: ""
+  style: {opacity: 0; fill: transparent; stroke: transparent}
+}

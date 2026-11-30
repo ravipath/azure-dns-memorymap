@@ -1,0 +1,47 @@
+# PAGE 4 (A4 landscape) - Azure Private DNS
+# Expands master-map PRIVATE DNS ZONE.
+# Row 1: what works (registration link + resolution link). Row 2: the peering trap and its fix.
+# Row 3: rules to memorise.
+...@_style
+
+grid-rows: 3
+grid-columns: 4
+horizontal-gap: 140
+vertical-gap: 190
+
+# ---------- Row 1: working design ----------
+vneta: "VNET-A   link: REGISTRATION on" {
+  class: zone-purple; width: 330; height: 230
+  vm: "VM vm-a1\nNIC 10.1.0.4\nstarts / is created" {class: actor; width: 270; height: 120}
+}
+zone: "PRIVATE DNS ZONE\ncorp.internal  (global)\nvm-a1  A  10.1.0.4  auto\ndb  A  10.2.0.10  manual" {class: priv; width: 330; height: 230; style.stroke-width: 4}
+vnetb: "VNET-B   link: RESOLUTION only" {
+  class: zone-purple; width: 330; height: 230
+  vm: "VM vm-b1 asks\nvm-a1.corp.internal\nVNet DNS: Azure-provided" {class: actor; width: 290; height: 120}
+}
+okb: "✓ vm-b1 gets 10.1.0.4\nThe link is enough for DNS,\neven with no peering.\nConnecting to 10.1.0.4\nstill needs peering." {class: ok; width: 330; height: 230}
+
+# ---------- Row 2: the peering trap ----------
+regres: "REGISTRATION vs RESOLUTION\nRegistration link: VM A\nrecords are created and\nremoved automatically\n(it also resolves).\nResolution link: read only." {class: note; width: 330; height: 230}
+vnetc: "VNET-C   NO zone link" {
+  label.near: bottom-center
+  class: zone-red; width: 330; height: 230
+  vm: "VM vm-c1 asks\nvm-a1.corp.internal" {class: actor; width: 270; height: 120}
+}
+fail: "✗ NXDOMAIN (or public IP)\nPeering does NOT share\nprivate DNS zones.\nEach VNet that must resolve\nneeds its own link." {class: err; width: 330; height: 230}
+fix: "FIX\nAdd a VNet link (resolution)\nfor VNet-C, or set VNet-C DNS\nto a resolver that sits in\na linked VNet (p.5)" {class: ok; width: 330; height: 230}
+
+# ---------- Row 3: rules ----------
+split: "SPLIT-HORIZON\nSame name in a public and a\nprivate zone: linked VNets get\nthe private answer, internet\nthe public one. No private\nrecord → NXDOMAIN (no fallback)" {class: note; width: 330; height: 230}
+custom: "CUSTOM DNS ON THE VNET?\nVMs then ask that server.\nPrivate zones still work only\nif it forwards to 168.63.129.16\nfrom a linked VNet (p.5)" {class: trap; width: 330; height: 230}
+rules: "AUTO-REGISTRATION RULES\nVMs only · primary NIC only\nA records only, no PTR\n1 registration zone per VNet\nmany resolution zones per VNet\n1 link per zone + VNet pair" {class: note; width: 330; height: 230}
+star: "★ BEYOND AZ-104\nprivatelink.* zones only:\nlink option 'fallback to\ninternet' retries publicly\ninstead of NXDOMAIN\n(resolution policy)" {class: note; width: 330; height: 230}
+
+# ---------- Connections ----------
+vneta.vm -> zone: "auto-registers" {class: assoc}
+zone <-> vnetb.vm: "10.1.0.4" {class: q}
+vnetb.vm -> okb: "answer" {class: ans}
+vneta <-> vnetc: "peering = IP only" {class: net}
+vnetc.vm -> zone: "no link: zone invisible" {class: fail}
+vnetc.vm -> fail: "answer" {class: fail}
+fail -> fix {class: assoc}

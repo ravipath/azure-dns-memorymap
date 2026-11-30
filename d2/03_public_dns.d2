@@ -1,0 +1,43 @@
+# PAGE 3 (A4 landscape) - Azure Public DNS
+# Expands master-map AZURE PUBLIC DNS ZONE + REGISTRAR / PARENT ZONE.
+# Top row: who must point to whom (delegation). Middle row: how a lookup reaches Azure.
+# Bottom row: TTL, apex rule, child delegation, alias records.
+...@_style
+
+grid-rows: 3
+grid-columns: 4
+horizontal-gap: 170
+vertical-gap: 190
+
+# Row 1 - delegation chain (trap, registrar, parent zone)
+trap: "TRAP: ZONE ≠ DELEGATION\nCreating the Azure zone does\nnot move the domain. Until NS\nchanges, the internet still\nasks the old DNS host." {class: trap; width: 330; height: 190}
+reg: "1 · DOMAIN REGISTRAR\nwhere contoso.com is registered\nYOU set NS = the 4 Azure\nname servers (manual step)" {class: cfg; width: 330; height: 190}
+tld: "2 · PARENT ZONE (.com TLD)\npublishes the delegation:\nNS contoso.com →\nns1-xx.azure-dns.com …" {class: infra; width: 330; height: 190}
+host: "HOSTING ≠ REGISTERING\nAzure DNS hosts zones and\nanswers queries; it does not\nregister domain names.\nBuy the name at a registrar." {class: note; width: 330; height: 190}
+
+# Row 2 - lookup path
+verify: "VERIFY THE DELEGATION\nnslookup -type=NS contoso.com\nnslookup -type=SOA contoso.com\nexpect *.azure-dns.* servers" {class: note; width: 330; height: 210}
+res: "3 · INTERNET RESOLVER\nany recursive resolver\nfollows the referral,\ncaches answers for TTL" {class: infra; width: 330; height: 210}
+zone: "4 · AZURE PUBLIC DNS ZONE\ncontoso.com (authoritative)\nSOA + NS created automatically\n4 name servers:\n.com · .net · .org · .info" {class: infra; width: 330; height: 210; style.stroke-width: 4}
+recs: "5 · RECORD SETS\nname + type + TTL + records\nA · AAAA · CNAME · MX\nTXT · NS · SOA\nalso PTR · SRV · CAA" {class: ok; width: 330; height: 210}
+
+# Row 3 - rules and special records
+ttl: "TTL AND CACHING\nTTL is set per record set.\nResolvers keep old answers\nuntil TTL expires: lower the\nTTL before a migration." {class: note; width: 330; height: 210}
+apex: "ZONE APEX RULE\nNo CNAME at contoso.com\n(apex holds SOA + NS).\nUse an alias record or A." {class: trap; width: 330; height: 210}
+child: "CHILD ZONE DELEGATION\nzone dev.contoso.com +\nNS record set 'dev' in the\nparent zone → child NS" {class: cfg; width: 330; height: 210}
+alias: "ALIAS RECORD SET\nA / AAAA / CNAME pointing to\nan Azure resource: public IP,\nTraffic Manager, Front Door,\nCDN, same-zone record set.\nAllowed at apex; follows IP." {class: ok; width: 330; height: 210}
+
+# Delegation (who points to whom)
+reg -> tld: "publishes NS" {class: ref}
+tld -> zone: "delegation (NS)" {class: ref}
+trap -> reg: "fix here" {class: fail}
+
+# Lookup path
+res <-> tld: "query ⇄ referral" {class: ref}
+res <-> zone: "query ⇄ answer" {class: ans}
+zone -> recs: "contains" {class: assoc}
+verify -> res: "test" {class: assoc}
+
+# Special cases
+zone -> child: "delegates" {class: ref}
+recs -> alias: "special type" {class: assoc}

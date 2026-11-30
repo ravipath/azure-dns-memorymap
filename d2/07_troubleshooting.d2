@@ -1,0 +1,79 @@
+# PAGE 7 (A4 landscape) - DNS Troubleshooting and AZ-104 Scenarios
+# Expands master-map NETWORK PATH and the five confusions.
+# Each row: SYMPTOM (red) -> WHAT TO CHECK (yellow) -> FIX (green) | how the exam phrases it.
+# Generated as a fixed grid so all rows align; edit the text freely.
+...@_style
+
+grid-rows: 9
+grid-columns: 4
+horizontal-gap: 60
+vertical-gap: 18
+
+h0: "SYMPTOM" {width: 250; height: 40; style: {fill: transparent; stroke: transparent; font-size: 20; bold: true; font-color: "#12324F"}}
+h1: "WHAT TO CHECK" {width: 440; height: 40; style: {fill: transparent; stroke: transparent; font-size: 20; bold: true; font-color: "#12324F"}}
+h2: "FIX" {width: 390; height: 40; style: {fill: transparent; stroke: transparent; font-size: 20; bold: true; font-color: "#12324F"}}
+h3: "EXAM PHRASING → ANSWER" {width: 400; height: 40; style: {fill: transparent; stroke: transparent; font-size: 20; bold: true; font-color: "#12324F"}}
+
+# Row 1
+s1: "WRONG IP\nRETURNED" {class: err; width: 250; height: 96; style.font-size: 19; style.bold: true}
+c1: "Which zone answered? public vs private\n(split-horizon) · hosts file · stale\ncache within TTL · wrong record value" {class: cfg; width: 440; height: 96; style.font-size: 19}
+f1: "Fix the record in the right zone\nipconfig /flushdns · wait out the TTL\nlower TTL before planned changes" {class: ok; width: 390; height: 96; style.font-size: 19}
+x1: "'Record changed, users still reach\nthe old server' → caching / TTL" {class: note; width: 400; height: 96; style.font-size: 19}
+s1 -> c1 {class: q}
+c1 -> f1 {class: ans}
+
+# Row 2
+s2: "NO RESPONSE /\nTIMEOUT" {class: err; width: 250; height: 96; style.font-size: 19; style.bold: true}
+c2: "VNet / NIC DNS IP correct and running?\nUDP + TCP 53 allowed (NSG, firewall)?\nforwarder target reachable?" {class: cfg; width: 440; height: 96; style.font-size: 19}
+f2: "Restore the DNS server or path,\nor revert to Azure-provided DNS,\nthen renew the DHCP lease on VMs" {class: ok; width: 390; height: 96; style.font-size: 19}
+x2: "'Custom DNS VM is down, nothing\nresolves' → VNet DNS setting" {class: note; width: 400; height: 96; style.font-size: 19}
+s2 -> c2 {class: q}
+c2 -> f2 {class: ans}
+
+# Row 3
+s3: "PRIVATE NAME\nNOT RESOLVED" {class: err; width: 250; height: 96; style.font-size: 19; style.bold: true}
+c3: "Private zone linked to THIS VNet?\nRecord exists (auto-reg = VMs only)?\nVNet using custom DNS instead?" {class: cfg; width: 440; height: 96; style.font-size: 19}
+f3: "Add a VNet link (resolution);\ncustom DNS → forward to 168.63.129.16\nfrom a linked VNet" {class: ok; width: 390; height: 96; style.font-size: 19}
+x3: "'VNets are peered but names fail'\n→ peering ≠ zone link" {class: note; width: 400; height: 96; style.font-size: 19}
+s3 -> c3 {class: q}
+c3 -> f3 {class: ans}
+
+# Row 4
+s4: "PRIVATE ENDPOINT\nRESOLVES TO\nPUBLIC IP" {class: err; width: 250; height: 96; style.font-size: 19; style.bold: true}
+c4: "privatelink.* zone exists and linked?\nA record / DNS zone group present?\nWhich resolver did the client use?" {class: cfg; width: 440; height: 96; style.font-size: 19}
+f4: "Link the zone · add the zone group\non-prem: forward the PUBLIC name\nto the inbound endpoint" {class: ok; width: 390; height: 96; style.font-size: 19}
+x4: "'nslookup of the storage FQDN shows\na public IP despite a PE' → DNS" {class: note; width: 400; height: 96; style.font-size: 19}
+s4 -> c4 {class: q}
+c4 -> f4 {class: ans}
+
+# Row 5
+s5: "CORRECT IP,\nCONNECTION FAILS" {class: err; width: 250; height: 96; style.font-size: 19; style.bold: true}
+c5: "DNS is fine. Check routes / peering\n/ VPN, NSG, Azure Firewall, service\nfirewall, port and protocol" {class: cfg; width: 440; height: 96; style.font-size: 19}
+f5: "Fix the network path,\nnot the DNS records" {class: ok; width: 390; height: 96; style.font-size: 19}
+x5: "'Name resolves to 10.x but the\nconnection times out' → NSG / route" {class: note; width: 400; height: 96; style.font-size: 19}
+s5 -> c5 {class: q}
+c5 -> f5 {class: ans}
+
+# Row 6
+s6: "MOVED TO AZURE DNS,\nOLD RECORDS\nSTILL APPEAR" {class: err; width: 250; height: 96; style.font-size: 19; style.bold: true}
+c6: "nslookup -type=NS: Azure servers?\nRegistrar NS updated? Old NS and\nrecords stay cached for their TTL" {class: cfg; width: 440; height: 96; style.font-size: 19}
+f6: "Update NS at the registrar\n(all 4 Azure name servers),\nthen wait for the TTL to expire" {class: ok; width: 390; height: 96; style.font-size: 19}
+x6: "'Zone + records created, internet\nsees old values' → fix delegation" {class: note; width: 400; height: 96; style.font-size: 19}
+s6 -> c6 {class: q}
+c6 -> f6 {class: ans}
+
+# Row 7
+s7: "ON-PREM CANNOT\nRESOLVE AZURE\nPRIVATE NAMES" {class: err; width: 250; height: 96; style.font-size: 19; style.bold: true}
+c7: "On-prem conditional forwarder →\ninbound endpoint IP? Zone linked to\nthat VNet? VPN / ER up, port 53 open?" {class: cfg; width: 440; height: 96; style.font-size: 19}
+f7: "Inbound endpoint (or DNS VM)\n+ on-prem conditional forwarders\nfor the public zone names" {class: ok; width: 390; height: 96; style.font-size: 19}
+x7: "'On-prem must resolve Azure\nprivate zones' → inbound endpoint" {class: note; width: 400; height: 96; style.font-size: 19}
+s7 -> c7 {class: q}
+c7 -> f7 {class: ans}
+
+# Row 8
+s8: "AZURE CANNOT\nRESOLVE ON-PREM\nNAMES" {class: err; width: 250; height: 96; style.font-size: 19; style.bold: true}
+c8: "Ruleset linked to the VNet? Domain\nand target IPs right? Outbound endpoint\npresent? Target reachable over VPN?" {class: cfg; width: 440; height: 96; style.font-size: 19}
+f8: "Outbound endpoint + forwarding\nruleset linked to the VNet\n(or custom DNS conditional forwarder)" {class: ok; width: 390; height: 96; style.font-size: 19}
+x8: "'Azure VMs must resolve corp.local'\n→ outbound endpoint + ruleset" {class: note; width: 400; height: 96; style.font-size: 19}
+s8 -> c8 {class: q}
+c8 -> f8 {class: ans}
